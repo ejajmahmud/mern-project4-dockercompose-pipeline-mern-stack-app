@@ -1,0 +1,54 @@
+version: "3.8"
+services:
+  backend:
+    container_name: goalsetter-backend
+    image: registry.gitlab.com/hashem-allaham-projects/project4-dockercompose-pipeline-mern-stack-app:backend-latest
+    ports:
+      - "5000:5000"
+    environment:
+      APP_ENV: production
+      MONGO_URI: mongodb+srv://root:my-secret-pw@database:27017/goalsetter?authSource=admin
+      JWT_SECRET: "abc123456789"
+    restart: unless-stopped
+    depends_on:
+      - database
+
+  database:
+    container_name: goalsetter-database
+    image: mongo:latest
+    ports:
+      - "27017:27017"
+    volumes:
+      - goalsetter-database:/data/db
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: my-secret-pw
+    restart: unless-stopped
+
+  express:
+    container_name: goalsetter-express
+    image: mongo-express:latest
+    ports:
+      - 8081:8081
+    environment:
+      ME_CONFIG_MONGODB_URL: mongodb://root:my-secret-pw@database:27017/
+      ME_CONFIG_BASICAUTH_ENABLED: "true"
+      ME_CONFIG_BASICAUTH_USERNAME: admin
+      ME_CONFIG_BASICAUTH_PASSWORD: goalsetterexpresspassword
+    restart: unless-stopped
+    depends_on:
+      - database
+
+
+  frontend:
+    container_name: mynotes-frontend
+    image: registry.gitlab.com/hashem-allaham-projects/project4-dockercompose-pipeline-mern-stack-app:frontend-latest
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+
+volumes:
+  goalsetter-database:
